@@ -1,0 +1,32 @@
+# compiler: R8
+# compiler_version: 8.7.18
+# min_api: 24
+# common_typos_disable
+# {"id":"com.android.tools.r8.mapping","version":"2.2"}
+# pg_map_id: 6f1c0de
+# pg_map_hash: SHA-256 6f1c0de4b2a9
+com.example.shop.checkout.CheckoutFragment -> a.b.e:
+# {"id":"sourceFile","fileName":"CheckoutFragment.kt"}
+    a.b.c viewModel -> a
+    1:1:void <init>():9:9 -> <init>
+    2:2:void <init>():11:11 -> <init>
+    1:5:void onViewCreated(android.view.View,android.os.Bundle):14:18 -> d
+    1:2:void onViewCreated$lambda$0(com.example.shop.checkout.CheckoutFragment,android.widget.EditText,android.view.View):16:17 -> f
+com.example.shop.checkout.CheckoutViewModel -> a.b.c:
+# {"id":"sourceFile","fileName":"CheckoutViewModel.kt"}
+    a.b.d repository -> a
+    a.b.f state -> b
+    1:1:void <init>(com.example.shop.checkout.CouponRepository):10:10 -> <init>
+    1:4:java.lang.String com.example.shop.checkout.CouponRepository.normalize(java.lang.String):9:12 -> b
+    1:4:double applyCoupon(java.lang.String,double):24 -> b
+    5:10:double applyCoupon(java.lang.String,double):25:30 -> b
+    1:3:void onApplyClicked(java.lang.String):33:35 -> c
+com.example.shop.checkout.CouponRepository -> a.b.d:
+# {"id":"sourceFile","fileName":"CouponRepository.kt"}
+    java.util.Map coupons -> a
+    1:4:java.lang.String normalize(java.lang.String):9:12 -> b
+    1:3:com.example.shop.checkout.Coupon find(java.lang.String):16:18 -> a
+com.example.shop.checkout.CheckoutState -> a.b.f:
+# {"id":"sourceFile","fileName":"CheckoutViewModel.kt"}
+    double subtotal -> a
+    double total -> b

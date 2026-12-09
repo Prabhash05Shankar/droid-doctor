@@ -1,0 +1,39 @@
+12-10 14:03:21.870   1450  1502 I ActivityTaskManager: Displayed com.example.shop/.MainActivity: +412ms
+12-10 14:03:22.101   8123  8123 D CheckoutFragment: apply clicked
+12-10 14:03:22.115   8123  8123 E AndroidRuntime: FATAL EXCEPTION: main
+12-10 14:03:22.115   8123  8123 E AndroidRuntime: Process: com.example.shop, PID: 8123
+12-10 14:03:22.115   8123  8123 E AndroidRuntime: java.lang.NullPointerException
+12-10 14:03:22.115   8123  8123 E AndroidRuntime: 	at a.b.c.b(SourceFile:7)
+12-10 14:03:22.115   8123  8123 E AndroidRuntime: 	at a.b.c.c(SourceFile:2)
+12-10 14:03:22.115   8123  8123 E AndroidRuntime: 	at a.b.e.f(SourceFile:2)
+12-10 14:03:22.115   8123  8123 E AndroidRuntime: 	at android.view.View.performClick(View.java:7659)
+12-10 14:03:22.115   8123  8123 E AndroidRuntime: 	at android.view.View.performClickInternal(View.java:7636)
+12-10 14:03:22.115   8123  8123 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:959)
+12-10 14:03:22.115   8123  8123 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-10 14:03:22.115   8123  8123 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-10 14:03:22.115   8123  8123 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-10 14:03:22.130   1450  1502 W ActivityTaskManager: Force finishing activity com.example.shop/.MainActivity
+12-10 14:07:45.902   8456  8456 E AndroidRuntime: FATAL EXCEPTION: main
+12-10 14:07:45.902   8456  8456 E AndroidRuntime: Process: com.example.shop, PID: 8456
+12-10 14:07:45.902   8456  8456 E AndroidRuntime: java.lang.IllegalArgumentException: Coupon code must not be blank
+12-10 14:07:45.902   8456  8456 E AndroidRuntime: 	at a.b.c.b(SourceFile:3)
+12-10 14:07:45.902   8456  8456 E AndroidRuntime: 	at a.b.c.c(SourceFile:2)
+12-10 14:07:45.902   8456  8456 E AndroidRuntime: 	at a.b.e.f(SourceFile:2)
+12-10 14:07:45.902   8456  8456 E AndroidRuntime: 	at android.view.View.performClick(View.java:7659)
+12-10 14:07:45.902   8456  8456 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-10 14:09:13.377   8790  8790 E AndroidRuntime: FATAL EXCEPTION: main
+12-10 14:09:13.377   8790  8790 E AndroidRuntime: Process: com.example.shop, PID: 8790
+12-10 14:09:13.377   8790  8790 E AndroidRuntime: java.lang.NullPointerException
+12-10 14:09:13.377   8790  8790 E AndroidRuntime: 	at a.b.c.b(SourceFile:7)
+12-10 14:09:13.377   8790  8790 E AndroidRuntime: 	at a.b.c.c(SourceFile:2)
+12-10 14:09:13.377   8790  8790 E AndroidRuntime: 	at a.b.e.f(SourceFile:2)
+12-10 14:09:13.377   8790  8790 E AndroidRuntime: 	at android.view.View.performClick(View.java:7659)
+12-10 14:09:13.377   8790  8790 E AndroidRuntime: 	at android.view.View.performClickInternal(View.java:7636)
+12-10 14:09:13.377   8790  8790 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:959)
+12-10 14:09:13.377   8790  8790 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-10 14:09:13.377   8790  8790 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-10 14:09:13.377   8790  8790 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-10 14:12:02.441   1450  1530 E ActivityManager: ANR in com.example.shop (com.example.shop/.MainActivity)
+12-10 14:12:02.441   1450  1530 E ActivityManager: PID: 9001
+12-10 14:12:02.441   1450  1530 E ActivityManager: Reason: Input dispatching timed out (a1b2c3 com.example.shop/com.example.shop.MainActivity is not responding. Waited 5001ms for MotionEvent)
+12-10 14:12:02.441   1450  1530 E ActivityManager: Load: 1.2 / 0.9 / 0.7
