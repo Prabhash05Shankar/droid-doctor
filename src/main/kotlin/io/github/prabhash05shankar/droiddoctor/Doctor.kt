@@ -1,5 +1,9 @@
 package io.github.prabhash05shankar.droiddoctor
 
+import io.github.prabhash05shankar.droiddoctor.anr.AnrAnalyzer
+import io.github.prabhash05shankar.droiddoctor.anr.AnrParser
+import io.github.prabhash05shankar.droiddoctor.anr.AnrTrace
+import io.github.prabhash05shankar.droiddoctor.anr.BugreportReader
 import io.github.prabhash05shankar.droiddoctor.crash.Triage
 import io.github.prabhash05shankar.droiddoctor.gradle.BuildLogParser
 import io.github.prabhash05shankar.droiddoctor.report.Markdown
@@ -44,6 +48,29 @@ class Doctor {
         Markdown.triage(Triage(retracer(mappingPath), sources(projectRoot), appPackage).run(text))
 
     fun retrace(text: String, mappingPath: String): String = retracer(mappingPath)!!.retraceText(text)
+
+    /** [traces] from a device or a file; renders each one's diagnosis. */
+    fun analyzeAnrs(
+        traces: List<AnrTrace>,
+        mappingPath: String?,
+        projectRoot: String?,
+        appPackage: String?,
+        notes: List<String> = emptyList(),
+    ): String {
+        val analyzer = AnrAnalyzer(retracer(mappingPath), sources(projectRoot), appPackage)
+        return Markdown.anrs(traces.map(analyzer::analyze), notes)
+    }
+
+    /** A traces file, a dropbox dump, or a bug report zip. */
+    fun readAnrTraces(path: String?, text: String?): List<AnrTrace> {
+        if (text != null) return AnrParser.parse(text, "input")
+        val file = path?.takeIf { it != "-" }?.let(::File)
+        if (file != null && BugreportReader.isBugreport(file)) {
+            require(file.isFile) { "file not found: $path" }
+            return BugreportReader.read(file)
+        }
+        return AnrParser.parse(readInput(path), file?.name ?: "stdin")
+    }
 
     fun analyzeBuildLog(log: String, projectRoot: String?): String {
         val report = BuildLogParser.parse(log)

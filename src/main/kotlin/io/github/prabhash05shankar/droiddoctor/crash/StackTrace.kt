@@ -65,9 +65,10 @@ object StackTraceParser {
         val location = raw.trim()
         if (location.isEmpty()) return null to null
         val colon = location.lastIndexOf(':')
-        if (colon > 0) {
+        if (colon >= 0) {
+            // R8 builds that strip source files write `(:24)`: no file, line 24.
             val number = location.substring(colon + 1).toIntOrNull()
-            if (number != null) return location.substring(0, colon) to number
+            if (number != null) return location.substring(0, colon).ifEmpty { null } to number
         }
         return location to null
     }

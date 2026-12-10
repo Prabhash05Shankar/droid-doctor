@@ -26,6 +26,7 @@ Pasting a stack trace into an agent works until it doesn't:
 - **Release crashes are obfuscated.** `at a.b.c.b(SourceFile:7)` means nothing to an agent. droid-doctor reads R8's `mapping.txt`, restores names and line numbers, and expands inlined frames.
 - **Logcat is noisy.** Crashes are mixed in with thousands of lines from other processes. droid-doctor extracts Java/Kotlin crashes, ANRs and native (tombstone) crashes, including from a process that already died.
 - **The same bug crashes many times.** Crashes are grouped by root cause and app frames, so the agent fixes one bug instead of reading 40 copies of it.
+- **ANRs are a different problem.** Logcat only says *that* the app froze. droid-doctor reads the thread dumps, follows lock chains, and names the cause: a deadlock, a lock held during a network call, database or SharedPreferences work on the main thread, `runBlocking`, and more. It also spots the trap where the main thread was idle by the time the dump was taken.
 - **The agent needs the code.** Each group points to the first frame in *your* code and shows those source lines.
 
 It runs locally. No API key, no network calls, and nothing leaves your machine.
@@ -36,6 +37,8 @@ It runs locally. No API key, no network calls, and nothing leaves your machine.
 |---|---|
 | `get_crashes` | Reads recent crashes, ANRs and native crashes from the device, retraces, groups, and shows the culprit source. |
 | `triage_stacktrace` | The same for text you already have: a pasted trace, a Crashlytics or Play Console export, a saved logcat. |
+| `get_anrs` | Recent ANRs with their thread dumps, each with a diagnosis, the line to fix and how to fix it. Uses `/data/anr` or the dropbox, or a bug report on retail phones. |
+| `analyze_anr` | The same for an ANR trace file, a dropbox dump or a `bugreport.zip` you already have. |
 | `retrace_stacktrace` | De-obfuscates any text with a `mapping.txt` and keeps its format. |
 | `read_logcat` | Recent logcat for one app, a minimum level, or lines containing some text. |
 | `run_gradle_build` | Runs Gradle tasks and reports Kotlin/Java/AAPT errors with file, line and source context. |
@@ -77,6 +80,7 @@ Requires **Java 17+**. The device tools need `adb`, which droid-doctor finds thr
 3. Ask your agent things like:
    - *"The app just crashed on my phone. Find out why and fix it."*
    - *"Here's a Crashlytics trace from production. The mapping file is in app/build/outputs/mapping/release."*
+   - *"The app froze when I tapped Apply. Find the ANR and fix it."*
    - *"Build the debug APK and fix whatever doesn't compile."*
 
 ## CLI
@@ -87,6 +91,7 @@ The same features work without an agent:
 droid-doctor triage crash.txt --mapping app/build/outputs/mapping/release/mapping.txt --project .
 adb logcat -d | droid-doctor triage
 droid-doctor retrace obfuscated.txt --mapping mapping.txt
+droid-doctor anr bugreport.zip --mapping mapping.txt --project .
 droid-doctor build-log build-output.txt --project .
 ```
 
@@ -151,12 +156,45 @@ The input was `at a.b.c.b(SourceFile:7)`. In group 2, one obfuscated frame expan
 
 </details>
 
+And an ANR, where the main thread waits for a lock that a background thread holds during a network call:
+
+```bash
+java -jar build/libs/droid-doctor.jar anr samples/anr-trace.txt \
+  --mapping samples/mapping.txt --project samples/demo-app
+```
+
+<details>
+<summary>Output</summary>
+
+````markdown
+## ANR 1 of 1: `com.example.shop` at 2026-12-10 14:12:02.441256118+0530
+
+- **Reason:** Input dispatching timed out (... Waited 5001ms for MotionEvent ...)
+- **Cause:** Main thread waiting for a lock
+- **What happened:** The main thread (in `CouponRepository.find(CouponRepository.kt:17)`) is waiting for lock <0x0e2f1a10> (java.lang.Object) held by "coupon-sync" (tid 23, Native). That thread holds it while making a network call (`SocketInputStream.socketRead0(Native method)`), in `HttpCouponApi.fetchAll(HttpCouponApi.kt:14)`; the lock was taken in `CouponRepository.sync(CouponRepository.kt:26)`.
+- **Fix here:** `com.example.shop.checkout.CouponRepository.sync(CouponRepository.kt:26)`
+- **How to fix:** Don't hold a lock the main thread needs while doing slow work (network, disk, database), or stop sharing that lock with the main thread.
+
+**Source** `src/main/java/com/example/shop/checkout/CouponRepository.kt:26`
+```kotlin
+  24 |     fun sync(api: CouponApi) {
+  25 |         synchronized(lock) {
+> 26 |             val fresh = api.fetchAll()
+  27 |             cache.putAll(fresh)
+  28 |         }
+```
+...
+````
+
+</details>
+
 ## How it works
 
 ```
 logcat / pasted text
    │
    ├─ CrashExtractor ── FATAL EXCEPTION blocks, ANRs, native tombstones
+   ├─ AnrAnalyzer ───── thread dumps, lock chains, deadlocks, main-thread I/O
    ├─ StackTraceParser ─ cause chains, "... N more", Crashlytics-style frames
    ├─ Retracer ──────── R8 mapping.txt: renames, line ranges, inline chains
    ├─ Triage ────────── groups by root cause + top app frames, picks the culprit
@@ -167,7 +205,7 @@ Built with Kotlin and the official [MCP Kotlin SDK](https://github.com/modelcont
 
 ## Roadmap
 
-- [ ] ANR stack traces from `adb bugreport` (`/data/anr/traces.txt`)
+- [x] ANR thread dumps and cause analysis (`/data/anr`, dropbox, `adb bugreport`)
 - [ ] Native crash symbolication with `ndk-stack` and unstripped `.so` files
 - [ ] Crashlytics BigQuery export as a crash source
 - [ ] Screenshot + UI hierarchy at crash time

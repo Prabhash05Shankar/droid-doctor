@@ -1,0 +1,86 @@
+Subject: Input dispatching timed out (5f2c1a0 com.example.shop/com.example.shop.MainActivity (server) is not responding. Waited 5001ms for MotionEvent(deviceId=4, eventTime=129381000000, source=TOUCHSCREEN, action=DOWN))
+RssHwmKb: 198304
+RssKb: 196112
+RssAnonKb: 71520
+RssShmemKb: 1104
+VmSwapKb: 0
+
+--- CriticalEventLog ---
+capacity: 20
+timestamp_ms: 1765356122441
+window_ms: 300000
+
+----- pid 9001 at 2026-12-10 14:12:02.441256118+0530 -----
+Cmd line: com.example.shop
+Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:16/BP22.250325.006/13344233:userdebug/dev-keys'
+ABI: 'x86_64'
+Build type: optimized
+Debug Store: 1,0,129381::
+suspend all histogram:	Sum: 103us 99% C.I. 2us-71us Avg: 14.714us Max: 71us
+DALVIK THREADS (4):
+"main" prio=5 tid=1 Blocked
+  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x72b0a4f0 self=0xb400007a3c6a4380
+  | sysTid=9001 nice=-10 cgrp=top-app sched=0/0 handle=0x7b6c9f04f8
+  | state=S schedstat=( 1428341270 179882034 1873 ) utm=118 stm=24 core=6 HZ=100
+  | stack=0x7fe7a3a000-0x7fe7a3c000 stackSize=8188KB
+  | held mutexes=
+  at a.b.d.a(SourceFile:2)
+  - waiting to lock <0x0e2f1a10> (a java.lang.Object) held by thread 23
+  at a.b.c.b(SourceFile:7)
+  at a.b.c.c(SourceFile:2)
+  at a.b.e.f(SourceFile:2)
+  at android.view.View.performClick(View.java:7659)
+  at android.view.View.performClickInternal(View.java:7636)
+  at android.view.View$PerformClick.run(View.java:30156)
+  at android.os.Handler.handleCallback(Handler.java:959)
+  at android.os.Handler.dispatchMessage(Handler.java:100)
+  at android.os.Looper.loopOnce(Looper.java:232)
+  at android.os.Looper.loop(Looper.java:317)
+  at android.app.ActivityThread.main(ActivityThread.java:8705)
+  at java.lang.reflect.Method.invoke(Native method)
+  at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+  at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+
+"Signal Catcher" daemon prio=10 tid=7 Runnable
+  | group="system" sCount=0 ucsCount=0 flags=0 obj=0x15040280 self=0xb400007a3c6b2c00
+  | sysTid=9012 nice=-20 cgrp=top-app sched=0/0 handle=0x79e4c39cb0
+  | state=R schedstat=( 23149551 1186330 21 ) utm=1 stm=1 core=2 HZ=100
+  | stack=0x79e4b42000-0x79e4b44000 stackSize=991KB
+  | held mutexes= "mutator lock"(shared held)
+  native: #00 pc 00000000007e1ab4  /apex/com.android.art/lib64/libart.so (art::DumpNativeStack+132)
+  native: #01 pc 00000000008b62e8  /apex/com.android.art/lib64/libart.so (art::Thread::DumpStack+228)
+  (no managed stack frames)
+
+"binder:9001_1" prio=5 tid=12 Native
+  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x15b40000 self=0xb400007a3c6c9000
+  | sysTid=9020 nice=0 cgrp=top-app sched=0/0 handle=0x79a1bf3cb0
+  | state=S schedstat=( 1824118 1520442 9 ) utm=0 stm=0 core=1 HZ=100
+  | stack=0x79a1afc000-0x79a1afe000 stackSize=991KB
+  | held mutexes=
+  native: #00 pc 00000000000a2f88  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+8)
+  (no managed stack frames)
+
+"coupon-sync" prio=5 tid=23 Native
+  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x15b80d58 self=0xb400007a3c7d1800
+  | sysTid=9034 nice=0 cgrp=top-app sched=0/0 handle=0x78e1a01cb0
+  | state=S schedstat=( 51247705 23950262 131 ) utm=3 stm=1 core=4 HZ=100
+  | stack=0x78e18fe000-0x78e1900000 stackSize=1039KB
+  | held mutexes=
+  native: #00 pc 00000000000a33b8  /apex/com.android.runtime/lib64/bionic/libc.so (recvfrom+8)
+  native: #01 pc 000000000002f0c4  /apex/com.android.art/lib64/libopenjdk.so (NET_Read+80)
+  at java.net.SocketInputStream.socketRead0(Native method)
+  at java.net.SocketInputStream.socketRead(SocketInputStream.java:118)
+  at java.net.SocketInputStream.read(SocketInputStream.java:173)
+  at okio.InputStreamSource.read(JvmOkio.kt:94)
+  at okio.AsyncTimeout$source$1.read(AsyncTimeout.kt:125)
+  at okhttp3.internal.http1.Http1ExchangeCodec.readResponseHeaders(Http1ExchangeCodec.kt:178)
+  at okhttp3.internal.connection.RealCall.getResponseWithInterceptorChain$okhttp(RealCall.kt:201)
+  at okhttp3.internal.connection.RealCall.execute(RealCall.kt:154)
+  at a.b.g.a(SourceFile:3)
+  at a.b.d.c(SourceFile:3)
+  - locked <0x0e2f1a10> (a java.lang.Object)
+  at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+  at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+  at java.lang.Thread.run(Thread.java:1012)
+
+----- end 9001 -----

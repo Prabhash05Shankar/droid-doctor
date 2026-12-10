@@ -27,3 +27,6 @@ jobs:
           java -jar build/libs/droid-doctor.jar triage samples/crash-logcat.txt \
             --mapping samples/mapping.txt --project samples/demo-app | tee triage.md
           grep -q "CheckoutViewModel.kt:27" triage.md
+          java -jar build/libs/droid-doctor.jar anr samples/anr-trace.txt \
+            --mapping samples/mapping.txt --project samples/demo-app | tee anr.md
+          grep -q "CouponRepository.kt:26" anr.md

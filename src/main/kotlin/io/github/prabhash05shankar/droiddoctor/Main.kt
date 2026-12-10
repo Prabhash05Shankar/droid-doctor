@@ -9,6 +9,7 @@ private val USAGE = """
     Usage:
       droid-doctor [serve]                       Run as an MCP server on stdio (what AI clients start)
       droid-doctor triage [FILE|-] [options]     Find, retrace and group crashes in a logcat or stack trace
+      droid-doctor anr [FILE|-] [options]        Explain ANRs from a /data/anr trace, dropbox dump or bugreport.zip
       droid-doctor retrace [FILE|-] --mapping M  De-obfuscate text with an R8 mapping.txt
       droid-doctor build-log [FILE|-] [--project DIR]
                                                  Explain a Gradle build log
@@ -32,6 +33,13 @@ fun main(args: Array<String>) {
                 println(Doctor().retrace(readInput(input), mapping))
             }
             "build-log" -> Cli(args.drop(1)).run { println(Doctor().analyzeBuildLog(readInput(input), opt("project"))) }
+            "anr" -> Cli(args.drop(1)).run {
+                val doctor = Doctor()
+                val traces = doctor.readAnrTraces(input, null).let { all ->
+                    opt("package")?.let { pkg -> all.filter { it.belongsTo(pkg) } } ?: all
+                }
+                println(doctor.analyzeAnrs(traces, opt("mapping"), opt("project"), opt("package")))
+            }
             "--version", "-v", "version" -> println("droid-doctor ${BuildInfo.version}")
             "--help", "-h", "help" -> println(USAGE)
             else -> fail("unknown command '${args[0]}'\n\n$USAGE")

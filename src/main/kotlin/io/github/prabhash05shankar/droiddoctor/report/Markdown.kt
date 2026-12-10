@@ -1,6 +1,9 @@
 package io.github.prabhash05shankar.droiddoctor.report
 
 import io.github.prabhash05shankar.droiddoctor.adb.Device
+import io.github.prabhash05shankar.droiddoctor.anr.AnrFinding
+import io.github.prabhash05shankar.droiddoctor.anr.JavaThread
+import io.github.prabhash05shankar.droiddoctor.anr.StackLine
 import io.github.prabhash05shankar.droiddoctor.crash.CrashGroup
 import io.github.prabhash05shankar.droiddoctor.crash.TriageReport
 import io.github.prabhash05shankar.droiddoctor.gradle.BuildReport
@@ -31,7 +34,7 @@ object Markdown {
                 appendLine("- `${anr.process ?: "unknown process"}` at ${anr.timestamp ?: "?"}: ${anr.summary ?: "no reason logged"}")
             }
             appendLine()
-            appendLine("ANR stack traces live in `/data/anr/` on the device; get them with `adb bugreport`.")
+            appendLine("Logcat only has the reason. For the thread dumps and the cause, use the `get_anrs` tool or `droid-doctor anr`.")
         }
 
         if (report.nativeCrashes.isNotEmpty()) {
@@ -128,6 +131,51 @@ object Markdown {
             appendLine("The build failed but no compiler errors were recognised. Check the end of the full log.")
         }
     }.trimEnd()
+
+    fun anrs(findings: List<AnrFinding>, notes: List<String> = emptyList(), maxLinesPerThread: Int = 30): String = buildString {
+        appendLine("# droid-doctor ANR analysis")
+        if (findings.isEmpty()) appendLine("\nNo ANR traces found.")
+        if (notes.isNotEmpty()) appendLine()
+        notes.forEach { appendLine("> $it") }
+
+        findings.forEachIndexed { index, finding ->
+            val trace = finding.trace
+            appendLine()
+            append("## ANR ${index + 1} of ${findings.size}: `${trace.process ?: finding.dump?.cmdLine ?: "unknown process"}`")
+            appendLine(trace.time?.let { " at $it" }.orEmpty())
+            appendLine()
+            trace.subject?.let { appendLine("- **Reason:** $it") }
+            appendLine("- **Cause:** ${finding.cause.title}")
+            appendLine("- **What happened:** ${finding.explanation}")
+            finding.culprit?.let { appendLine("- **Fix here:** `${it.className}.${it.method}(${it.location})`") }
+            appendLine("- **How to fix:** ${finding.cause.fix}")
+            appendLine("- **Trace:** ${trace.source}")
+
+            finding.snippet?.let { appendSnippet(it) }
+            finding.main?.let { appendThread("Main thread", it, maxLinesPerThread) }
+            finding.related.forEach { appendThread("Related thread", it, maxLinesPerThread) }
+            finding.dump?.let { dump ->
+                val shown = 1 + finding.related.size
+                if (dump.threads.size > shown) appendLine("\n_${dump.threads.size - shown} other threads not shown._")
+            }
+        }
+    }.trimEnd()
+
+    private fun StringBuilder.appendThread(title: String, thread: JavaThread, maxLines: Int) {
+        appendLine()
+        appendLine("**$title ${thread.label}**")
+        // Native frames only matter when there are no managed ones.
+        val lines = thread.lines.filter { it !is StackLine.Native }.ifEmpty { thread.lines }
+        val rendered = lines.take(maxLines).map { line ->
+            when (line) {
+                is StackLine.Call -> line.frame.render()
+                is StackLine.Note -> "  ${line.text}"
+                is StackLine.Native -> "native: ${line.text}"
+            }
+        }
+        val omitted = lines.size - rendered.size
+        fenced(rendered.joinToString("\n") + if (omitted > 0) "\n... $omitted more lines" else "")
+    }
 
     fun devices(devices: List<Device>): String = buildString {
         if (devices.isEmpty()) {

@@ -48,6 +48,12 @@ class StackTraceParserTest {
         assertEquals("Native Method", native.file)
         assertNull(native.line)
 
+        // Seen in a real release build: R8 with source file names stripped.
+        val stripped = StackTraceParser.parseFrame("  at X.099.A00(:24)")!!
+        assertNull(stripped.file)
+        assertEquals(24, stripped.line)
+        assertEquals("at X.099.A00(Unknown Source:24)", stripped.render())
+
         val crashlytics = StackTraceParser.parseFrame("com.example.CartRepository.load (CartRepository.kt:88)")!!
         assertEquals("com.example.CartRepository", crashlytics.className)
         assertEquals("load", crashlytics.method)

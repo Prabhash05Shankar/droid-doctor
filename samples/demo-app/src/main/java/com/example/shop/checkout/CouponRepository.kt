@@ -14,6 +14,17 @@ class CouponRepository(
 
     /** Returns null when the code is unknown. */
     fun find(code: String): Coupon? {
-        return coupons[code]
+        return synchronized(lock) { coupons[code] ?: cache[code] }
+    }
+
+    private val lock = Any()
+    private val cache = mutableMapOf<String, Coupon>()
+
+    /** Refreshes coupons from the server. Bug: holds [lock] for the whole network call. */
+    fun sync(api: CouponApi) {
+        synchronized(lock) {
+            val fresh = api.fetchAll()
+            cache.putAll(fresh)
+        }
     }
 }

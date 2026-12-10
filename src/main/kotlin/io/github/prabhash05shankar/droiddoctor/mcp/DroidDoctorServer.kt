@@ -3,6 +3,7 @@ package io.github.prabhash05shankar.droiddoctor.mcp
 import io.github.prabhash05shankar.droiddoctor.BuildInfo
 import io.github.prabhash05shankar.droiddoctor.Doctor
 import io.github.prabhash05shankar.droiddoctor.adb.Adb
+import io.github.prabhash05shankar.droiddoctor.anr.AnrCollector
 import io.github.prabhash05shankar.droiddoctor.crash.CrashExtractor
 import io.github.prabhash05shankar.droiddoctor.crash.Triage
 import io.github.prabhash05shankar.droiddoctor.gradle.GradleRunner
@@ -25,6 +26,7 @@ import kotlinx.io.asSource
 import kotlinx.io.buffered
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
@@ -130,6 +132,56 @@ class DroidDoctorTools(private val doctor: Doctor, private val adb: Adb) {
             respond {
                 val args = request.arguments
                 Markdown.codeBlock(doctor.retrace(text(args, "stacktrace"), args.str("mapping_path")!!))
+            }
+        }
+
+        server.addTool(
+            name = "get_anrs",
+            description = "Get recent ANRs (App Not Responding) from a device with their thread dumps, and explain each one: " +
+                "deadlock, lock held by another thread, database / network / file / SharedPreferences / binder work on the " +
+                "main thread, sleep, blocking wait, busy app code, or an idle main thread. Points to the line to fix. " +
+                "Tries /data/anr and the dropbox first; on retail phones those are often unreadable, so call again with " +
+                "use_bugreport=true when told to (it takes several minutes, over 5 on some phones; the bug report is deleted after reading).",
+            inputSchema = schema {
+                prop("package", "string", "Only ANRs from this application id.")
+                prop("serial", "string", "Device serial from list_devices.")
+                prop("mapping_path", "string", "R8/ProGuard mapping.txt, for obfuscated release builds.")
+                prop("project_root", "string", "Android project root, to show the source lines to fix.")
+                prop("use_bugreport", "boolean", "Read ANR traces from a fresh bug report. Slow (several minutes) but works on every device.")
+                prop("max", "integer", "Most recent ANRs to analyze (default 3).")
+            },
+            toolAnnotations = ToolAnnotations(readOnlyHint = true, openWorldHint = false),
+        ) { request ->
+            respond {
+                val args = request.arguments
+                val pkg = args.str("package")?.also(Adb::validatePackage)
+                val useBugreport = args?.get("use_bugreport")?.jsonPrimitive?.booleanOrNull ?: false
+                val collection = AnrCollector(adb).collect(args.str("serial"), pkg, useBugreport, (args.int("max") ?: 3).coerceIn(1, 20))
+                doctor.analyzeAnrs(collection.traces, args.str("mapping_path"), args.str("project_root"), pkg, collection.notes)
+            }
+        }
+
+        server.addTool(
+            name = "analyze_anr",
+            description = "Explain ANR traces the user already has: a /data/anr trace file, `dumpsys dropbox --print data_app_anr` " +
+                "output, or a bug report zip. Finds the cause and the line to fix.",
+            inputSchema = schema {
+                prop("trace", "string", "The trace text. Give this or path.")
+                prop("path", "string", "Path to a trace file or a bugreport .zip. Give this or trace.")
+                prop("mapping_path", "string", "R8/ProGuard mapping.txt, for obfuscated release builds.")
+                prop("project_root", "string", "Android project root, to show the source lines to fix.")
+                prop("package", "string", "The app's application id, when the trace has several processes.")
+            },
+            toolAnnotations = ToolAnnotations(readOnlyHint = true, openWorldHint = false),
+        ) { request ->
+            respond {
+                val args = request.arguments
+                val traceText = args.str("trace")
+                val path = args.str("path")
+                require(traceText != null || path != null) { "Give 'trace' (the text itself) or 'path' (a trace file or bugreport zip)." }
+                val pkg = args.str("package")
+                val traces = doctor.readAnrTraces(path, traceText).let { all -> pkg?.let { p -> all.filter { it.belongsTo(p) } } ?: all }
+                doctor.analyzeAnrs(traces, args.str("mapping_path"), args.str("project_root"), pkg)
             }
         }
 

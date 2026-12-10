@@ -41,14 +41,45 @@ class Adb(private val adbPath: String = locate()) {
         return run(serial, *args.toTypedArray()).output
     }
 
-    private fun run(serial: String?, vararg args: String): ProcResult {
-        val result = try {
-            Proc.run(command(serial, *args), timeoutSeconds = 30)
-        } catch (e: IOException) {
-            throw AdbException("Could not run adb at '$adbPath' (${e.message}). Install platform-tools, or set ADB or ANDROID_HOME.")
+    /** ANR trace files in /data/anr, newest first. Listing often works even where reading doesn't. */
+    fun anrFileNames(serial: String?): List<String> =
+        launch(serial, 30, "shell", "ls", "/data/anr").output.lines()
+            .map { it.trim() }
+            .filter { ANR_FILE.matches(it) }
+            .sortedDescending()
+
+    /** A file's contents, or null if the shell user may not read it (normal on retail phones). */
+    fun readDeviceFile(serial: String?, directory: String, name: String): String? {
+        require(ANR_FILE.matches(name)) { "Not a trace file name: '$name'" }
+        val result = launch(serial, 60, "shell", "cat", "$directory/$name")
+        return result.output.takeIf { result.exitCode == 0 && !result.timedOut }
+    }
+
+    /** `dumpsys dropbox --print <tag>`: system_server's store of recent crashes and ANRs. */
+    fun dropbox(serial: String?, tag: String): String {
+        require(Regex("""^\w+$""").matches(tag)) { "Not a dropbox tag: '$tag'" }
+        return launch(serial, 60, "shell", "dumpsys", "dropbox", "--print", tag).output
+    }
+
+    /** Writes a bug report zip to [destination]. Takes one to three minutes. */
+    fun bugreport(serial: String?, destination: File, timeoutSeconds: Long = 600) {
+        val result = launch(serial, timeoutSeconds, "bugreport", destination.absolutePath)
+        if (result.timedOut) throw AdbException("adb bugreport timed out after $timeoutSeconds s")
+        if (result.exitCode != 0 || !destination.isFile) {
+            throw AdbException("adb bugreport failed: ${result.output.trim().lines().lastOrNull().orEmpty()}")
         }
+    }
+
+    private fun run(serial: String?, vararg args: String): ProcResult {
+        val result = launch(serial, 30, *args)
         if (result.exitCode != 0) throw AdbException("adb ${args.joinToString(" ")} failed: ${result.output.trim()}")
         return result
+    }
+
+    private fun launch(serial: String?, timeoutSeconds: Long, vararg args: String): ProcResult = try {
+        Proc.run(command(serial, *args), timeoutSeconds = timeoutSeconds)
+    } catch (e: IOException) {
+        throw AdbException("Could not run adb at '$adbPath' (${e.message}). Install platform-tools, or set ADB or ANDROID_HOME.")
     }
 
     private fun command(serial: String?, vararg args: String): List<String> = buildList {
@@ -63,6 +94,7 @@ class Adb(private val adbPath: String = locate()) {
     companion object {
         private val PACKAGE = Regex("""^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*(:[A-Za-z0-9_]+)?$""")
         private val SERIAL = Regex("""^[\w.:\-]+$""")
+        private val ANR_FILE = Regex("""^(anr_|traces)[\w.\-]*$""")
 
         fun validatePackage(name: String) {
             require(PACKAGE.matches(name)) { "Not a package name: '$name'" }
