@@ -70,7 +70,12 @@ class DroidDoctorTools(private val doctor: Doctor, private val adb: Adb) {
             name = "list_devices",
             description = "List Android devices and emulators connected over adb.",
             inputSchema = schema {},
-            toolAnnotations = ToolAnnotations(readOnlyHint = true, openWorldHint = false),
+            toolAnnotations = ToolAnnotations(
+                readOnlyHint = true,
+                destructiveHint = false,
+                idempotentHint = true,
+                openWorldHint = false,
+            ),
         ) { _ -> respond { Markdown.devices(adb.devices()) } }
 
         server.addTool(
@@ -85,7 +90,12 @@ class DroidDoctorTools(private val doctor: Doctor, private val adb: Adb) {
                 prop("project_root", "string", "Android project root, to show the source lines of the culprit frame.")
                 prop("lines", "integer", "How many recent logcat lines to search (default 5000).")
             },
-            toolAnnotations = ToolAnnotations(readOnlyHint = true, openWorldHint = false),
+            toolAnnotations = ToolAnnotations(
+                readOnlyHint = true,
+                destructiveHint = false,
+                idempotentHint = true,
+                openWorldHint = false,
+            ),
         ) { request ->
             respond {
                 val args = request.arguments
@@ -110,7 +120,12 @@ class DroidDoctorTools(private val doctor: Doctor, private val adb: Adb) {
                 prop("project_root", "string", "Android project root, to show the source lines of the culprit frame.")
                 prop("package", "string", "The app's package, to tell app frames from library frames.")
             },
-            toolAnnotations = ToolAnnotations(readOnlyHint = true, openWorldHint = false),
+            toolAnnotations = ToolAnnotations(
+                readOnlyHint = true,
+                destructiveHint = false,
+                idempotentHint = true,
+                openWorldHint = false,
+            ),
         ) { request ->
             respond {
                 val args = request.arguments
@@ -127,7 +142,12 @@ class DroidDoctorTools(private val doctor: Doctor, private val adb: Adb) {
                 prop("path", "string", "Path to a file with the obfuscated text. Give this or stacktrace.")
                 prop("mapping_path", "string", "Path to mapping.txt, usually app/build/outputs/mapping/release/mapping.txt.")
             },
-            toolAnnotations = ToolAnnotations(readOnlyHint = true, openWorldHint = false),
+            toolAnnotations = ToolAnnotations(
+                readOnlyHint = true,
+                destructiveHint = false,
+                idempotentHint = true,
+                openWorldHint = false,
+            ),
         ) { request ->
             respond {
                 val args = request.arguments
@@ -150,7 +170,12 @@ class DroidDoctorTools(private val doctor: Doctor, private val adb: Adb) {
                 prop("use_bugreport", "boolean", "Read ANR traces from a fresh bug report. Slow (several minutes) but works on every device.")
                 prop("max", "integer", "Most recent ANRs to analyze (default 3).")
             },
-            toolAnnotations = ToolAnnotations(readOnlyHint = true, openWorldHint = false),
+            toolAnnotations = ToolAnnotations(
+                readOnlyHint = true,
+                destructiveHint = false,
+                idempotentHint = true,
+                openWorldHint = false,
+            ),
         ) { request ->
             respond {
                 val args = request.arguments
@@ -172,7 +197,12 @@ class DroidDoctorTools(private val doctor: Doctor, private val adb: Adb) {
                 prop("project_root", "string", "Android project root, to show the source lines to fix.")
                 prop("package", "string", "The app's application id, when the trace has several processes.")
             },
-            toolAnnotations = ToolAnnotations(readOnlyHint = true, openWorldHint = false),
+            toolAnnotations = ToolAnnotations(
+                readOnlyHint = true,
+                destructiveHint = false,
+                idempotentHint = true,
+                openWorldHint = false,
+            ),
         ) { request ->
             respond {
                 val args = request.arguments
@@ -196,7 +226,12 @@ class DroidDoctorTools(private val doctor: Doctor, private val adb: Adb) {
                 prop("min_level", "string", "Lowest level to show: V, D, I, W, E or F.")
                 prop("contains", "string", "Only lines containing this text (case-insensitive).")
             },
-            toolAnnotations = ToolAnnotations(readOnlyHint = true, openWorldHint = false),
+            toolAnnotations = ToolAnnotations(
+                readOnlyHint = true,
+                destructiveHint = false,
+                idempotentHint = true,
+                openWorldHint = false,
+            ),
         ) { request ->
             respond {
                 val args = request.arguments
@@ -228,7 +263,12 @@ class DroidDoctorTools(private val doctor: Doctor, private val adb: Adb) {
                 prop("tasks", "string", "Space-separated task names (default: assembleDebug).")
                 prop("timeout_seconds", "integer", "Give up after this many seconds (default 900).")
             },
-            toolAnnotations = ToolAnnotations(readOnlyHint = false, destructiveHint = false, openWorldHint = true),
+            toolAnnotations = ToolAnnotations(
+                readOnlyHint = false,
+                destructiveHint = false,
+                idempotentHint = false,
+                openWorldHint = true,
+            ),
         ) { request ->
             respond {
                 val args = request.arguments
@@ -249,7 +289,12 @@ class DroidDoctorTools(private val doctor: Doctor, private val adb: Adb) {
                 prop("path", "string", "Path to a saved build log. Give this or log.")
                 prop("project_root", "string", "Project root, to show source lines for each error.")
             },
-            toolAnnotations = ToolAnnotations(readOnlyHint = true, openWorldHint = false),
+            toolAnnotations = ToolAnnotations(
+                readOnlyHint = true,
+                destructiveHint = false,
+                idempotentHint = true,
+                openWorldHint = false,
+            ),
         ) { request ->
             respond {
                 val args = request.arguments
