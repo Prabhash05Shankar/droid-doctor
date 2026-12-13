@@ -8,6 +8,7 @@ droid-doctor is an [MCP](https://modelcontextprotocol.io) server (and a CLI) tha
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-server-black)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+[![M8ven Score](https://m8ven.ai/badge/mcp/prabhash05shankar/droid-doctor)](https://m8ven.ai/mcp/prabhash05shankar/droid-doctor?s=readme)
 
 <!-- TODO: demo GIF: "my app crashed, fix it" → get_crashes → agent edits the culprit line -->
 
